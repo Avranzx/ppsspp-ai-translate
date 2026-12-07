@@ -429,6 +429,40 @@ static void SaveScreenshotAsync(GPUDebugBuffer &&buf, int w, int h, int maxRes) 
         Path logDir = GetSysDirectory(DIRECTORY_SCREENSHOT);
         File::CreateDir(logDir);
 
+
+        // AI_TRANSLATE_V03_PPM
+        Path ppmPath = logDir / "AITranslate.ppm";
+
+        FILE *ppmFile = File::OpenFile(ppmPath, "wb");
+
+        if (ppmFile) {
+            int headerResult = fprintf(
+                ppmFile,
+                "P6\n%u %u\n255\n",
+                width, height);
+
+            size_t written = fwrite(
+                aiFrame.data(),
+                1,
+                aiFrame.size(),
+                ppmFile);
+
+            int closeResult = fclose(ppmFile);
+
+            if (headerResult >= 0 &&
+                written == aiFrame.size() &&
+                closeResult == 0) {
+                INFO_LOG(Log::System,
+                    "AI Translate: PPM exported successfully");
+            } else {
+                ERROR_LOG(Log::System,
+                    "AI Translate: incomplete PPM export");
+            }
+        } else {
+            ERROR_LOG(Log::System,
+                "AI Translate: failed to open PPM file");
+        }
+
         Path logPath = logDir / "AITranslate.log";
 
         FILE *logFile = File::OpenCFile(logPath, "a");
