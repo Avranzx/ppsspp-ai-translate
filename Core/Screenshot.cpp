@@ -402,6 +402,34 @@ static void SaveScreenshotAsync(GPUDebugBuffer &&buf, int w, int h, int maxRes) 
 		u32 width = w, height = h;
 		const u8 *buffer = ConvertBufferToScreenshot(buf, false, flipbuffer, width, height);
 
+        // AI_TRANSLATE_V02_CAPTURE
+        if (buffer && width > 0 && height > 0) {
+            const size_t rowBytes = (size_t)width * 3;
+            const size_t strideBytes =
+                buffer == buf.GetData()
+                ? (size_t)buf.GetStride() * 3
+                : rowBytes;
+
+            std::vector<u8> aiFrame(rowBytes * height);
+
+            for (u32 y = 0; y < height; ++y) {
+                memcpy(aiFrame.data() + y * rowBytes,
+                       buffer + y * strideBytes,
+                       rowBytes);
+            }
+
+            unsigned int checksum = 0;
+
+            for (u8 pixel : aiFrame) {
+                checksum = checksum * 31u + pixel;
+            }
+
+            INFO_LOG(Log::System,
+                "AI Translate: frame %ux%u RGB888, bytes=%zu, checksum=%08x",
+                width, height, aiFrame.size(), checksum);
+        }
+
+
 		ScreenshotResult result;
 		if (maxRes <= 0 || (int)width <= 480 * maxRes) {
 			result = Save888RGBScreenshot(filename, fmt, buffer, width, height) ? ScreenshotResult::Success : ScreenshotResult::FailedToWriteFile;
