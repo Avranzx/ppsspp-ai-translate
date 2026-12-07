@@ -431,7 +431,7 @@ static void SaveScreenshotAsync(GPUDebugBuffer &&buf, int w, int h, int maxRes) 
 
         Path logPath = logDir / "AITranslate.log";
 
-        FILE *logFile = File::OpenCFile(logPath, "ab");
+        FILE *logFile = File::OpenCFile(logPath, "a");
 
         if (logFile) {
             fprintf(logFile,
