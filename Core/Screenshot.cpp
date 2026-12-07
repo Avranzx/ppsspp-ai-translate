@@ -422,9 +422,29 @@ static void SaveScreenshotAsync(GPUDebugBuffer &&buf, int w, int h, int maxRes) 
 
             for (u8 pixel : aiFrame) {
                 checksum = checksum * 31u + pixel;
-            }
 
-            INFO_LOG(Log::System,
+        }
+
+        // AI_TRANSLATE_V021_LOG
+        Path logDir = GetSysDirectory(DIRECTORY_SCREENSHOT);
+        File::CreateDir(logDir);
+
+        Path logPath = logDir / "AITranslate.log";
+
+        FILE *logFile = File::OpenCFile(logPath, "ab");
+
+        if (logFile) {
+            fprintf(logFile,
+                "AI Translate v0.2.1 | RGB888 | width=%u | height=%u | bytes=%zu | checksum=%08x\n",
+                width, height, aiFrame.size(), checksum);
+
+            fclose(logFile);
+        } else {
+            ERROR_LOG(Log::System,
+                "AI Translate: failed to open diagnostic log");
+        }
+
+        INFO_LOG(Log::System,
                 "AI Translate: frame %ux%u RGB888, bytes=%zu, checksum=%08x",
                 width, height, aiFrame.size(), checksum);
         }
