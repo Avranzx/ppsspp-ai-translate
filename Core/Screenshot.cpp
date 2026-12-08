@@ -433,7 +433,7 @@ static void SaveScreenshotAsync(GPUDebugBuffer &&buf, int w, int h, int maxRes) 
         // AI_TRANSLATE_V03_PPM
         Path ppmPath = logDir / "AITranslate.ppm";
 
-        FILE *ppmFile = File::OpenFile(ppmPath, "wb");
+        FILE *ppmFile = File::OpenCFile(ppmPath, "wb");
 
         if (ppmFile) {
             int headerResult = fprintf(
